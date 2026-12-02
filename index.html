@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The In-House Tax Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* The In-House Tax Desk. Colours: white, black, signal red #e4002b, one grey.
+   Notes are loaded from notes.json, which build.py creates from the notes/ folder. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#dcdcdc,#2c2c2c);--red:#e4002b;--soft:light-dark(#f4f4f4,#181818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:inherit}
+.w{font-stretch:112%;font-weight:800;letter-spacing:-.01em}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+
+header{border-top:8px solid var(--ink);border-bottom:2px solid var(--ink)}
+.mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 28px;padding-block:16px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo span{font-size:24px;line-height:1}
+.logo small{display:block;font-size:13px;color:var(--grey);font-weight:400;font-stretch:100%;letter-spacing:0;margin-top:5px}
+nav{display:flex;flex-wrap:wrap}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+nav a:hover{border-color:var(--line)}
+nav a[aria-current]{border-color:var(--red)}
+
+.layout{padding-block:clamp(24px,4vw,48px)}
+
+/* list */
+.sel{display:block;margin:0 0 6px}.sel span{display:block;font-size:13px;color:var(--grey);margin-bottom:4px}
+.sel select{width:100%;min-height:44px;padding:0 36px 0 12px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27%3E%3Cpath d=%27M1 1l5 5 5-5%27 fill=%27none%27 stroke=%27%23e4002b%27 stroke-width=%272%27/%3E%3C/svg%3E") no-repeat right 14px center;border:2px solid var(--ink);border-radius:0;appearance:none;cursor:pointer}
+.sel select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list a{display:block;padding:12px 0 12px 12px;border-bottom:1px solid var(--line);border-left:4px solid transparent;text-decoration:none;line-height:1.35}
+.list a:hover .lt{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+.list a[aria-current]{border-left-color:var(--red)}
+.list a[aria-current] .lt{color:var(--red)}
+.ld{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--grey);white-space:nowrap}
+.ld b{color:var(--red);font-weight:700}
+.lt{display:block;font-weight:600;font-size:15px;margin-top:3px}
+.empty{padding:16px 0;color:var(--grey);font-size:15px}
+
+/* reading column */
+main{max-width:860px;margin:0 auto}
+article{max-width:740px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;text-decoration:none;margin-bottom:8px}
+.back:hover{color:var(--red)}
+.head{display:flex;align-items:flex-end;gap:20px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:22px}
+.num{color:var(--red);font-size:clamp(96px,13vw,180px);line-height:.78;font-stretch:112%;font-weight:800;letter-spacing:-.05em}
+.headlab{font-size:15px;line-height:1.4;padding-bottom:4px}
+.headlab b{display:block;font-size:17px}
+.headlab span{color:var(--grey)}
+.tag{display:inline-block;background:var(--red);color:#fff;font-size:13px;font-weight:700;padding:3px 9px;text-decoration:none;border:0;font-family:inherit;cursor:pointer}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.05;text-wrap:balance;margin:14px 0 16px}
+.deck{font-size:20px;line-height:1.45;margin:0 0 20px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 0;margin:0 0 28px;font-size:15px;color:var(--grey)}
+.body p{margin:0 0 1.1em}
+.body h3{font-size:22px;margin:1.6em 0 .5em;line-height:1.2}
+.body ul{padding-left:1.2em;margin:0 0 1.1em}
+.body li{margin-bottom:.4em}
+.note{border-left:6px solid var(--red);background:var(--soft);padding:14px 18px;margin:28px 0 0;font-size:15px}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:36px;border-top:2px solid var(--ink);padding-top:12px}
+.pager a{text-decoration:none;font-size:15px;max-width:48%}
+.pager a span{display:block;color:var(--grey);font-size:13px}
+.pager a b{font-weight:600}
+.pager a:hover b{color:var(--red)}
+.pager .nx{text-align:right;margin-left:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));border-top:2px solid var(--ink);margin-top:20px}
+.card{padding:20px 20px 24px 0;border-bottom:1px solid var(--line)}
+.card h3{margin:8px 0 6px;font-size:19px;line-height:1.2}
+.card p{margin:0;color:var(--grey);font-size:15px}
+.soon{color:var(--red);font-weight:700;font-size:13px}
+.sample{font-size:13px;color:var(--grey);margin-top:20px}
+
+footer{border-top:8px solid var(--ink)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:20px;font-size:14px;color:var(--grey)}
+
+.view{animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view{animation:none}}
+
+@media(max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:20px}
+}
+@media(max-width:600px){.deck{font-size:18px}.head{gap:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <a class="logo" href="#home" aria-label="The In-House Tax Desk, home"><span class="w">The In-House Tax Desk<small>Tax technical notes from inside a tax department</small></span></a>
+    <nav id="nav" aria-label="Main">
+      <a href="#home">Notes</a>
+      <a href="#tax-tech">Tax tech</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <main id="app">Loading…</main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 The In-House Tax Desk. Personal views, not tax advice.</span>
+    <span>New note every Monday</span>
+  </div>
+</footer>
+
+<script>
+{
+const P=s=>s.split('\n\n').map(x=>`<p>${x}</p>`).join('');
+const app=document.getElementById('app');
+let TOPICS=[],ESSAYS=[],T={};
+const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const week=d=>{const t=new Date(d+'T12:00:00Z');const day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
+let sorted=[],latest='';
+let topic='';
+
+function listView(){
+  return `<label class="sel"><span>Topic</span><select id="topic">${[{id:'',name:'All topics'},...TOPICS].map(t=>`<option value="${t.id}"${topic===t.id?' selected':''}>${t.name}</option>`).join('')}</select></label>
+  <ul class="list" id="list"></ul>`;
+}
+function drawList(){
+  const list=document.getElementById('list');if(!list)return;
+  const items=sorted.filter(e=>!topic||e.topic===topic);
+  list.innerHTML=items.length?items.map(e=>`<li><a href="#note-${e.slug}"${e.slug===latest?' aria-current="true"':''}><span class="ld"><span>${fmt(e.date)}</span>${e.slug===latest?'<b>This week</b>':`<span>${T[e.topic]}</span>`}</span><span class="lt">${e.title}</span></a></li>`).join(''):'<li class="empty">No notes on this topic yet.</li>';
+}
+
+/* views */
+function essayView(e){
+  const i=sorted.indexOf(e),newer=sorted[i-1],older=sorted[i+1];
+  return `<article>
+    <a class="back" href="#home">← All notes</a>
+    <div class="head"><div class="num" aria-hidden="true">${week(e.date)}</div>
+      <div class="headlab"><b>${e.slug===latest?'Note of the week':'Week '+week(e.date)}</b><span>${fmt(e.date)} · ${e.min} min read</span></div></div>
+    <button class="tag" data-topic="${e.topic}" title="Show all notes on this topic">${T[e.topic]}</button>
+    <h1 class="w">${e.title}</h1>
+    <p class="deck">${e.deck}</p>
+    <div class="body">${e.html}</div>
+    <div class="note">General commentary, not tax advice. Views are my own.</div>
+    <div class="pager">${older?`<a href="#note-${older.slug}"><span>← Previous</span><b>${older.title}</b></a>`:''}${newer?`<a class="nx" href="#note-${newer.slug}"><span>Next →</span><b>${newer.title}</b></a>`:''}</div>
+  </article>`;
+}
+const pages={
+'tax-tech'(){
+  const repos=[['GloBE data model','Table layouts for the bronze, silver and gold layers of a Pillar Two calculation.'],['CbCR notification tracker','One structure for notification rules across jurisdictions, kept as data.'],['Close scripts','Small Python scripts that take the copy-paste out of the tax close.']];
+  return `<h1 class="w" style="margin-top:0">Tax tech</h1>
+  <p class="deck">Code and templates that go with the notes. Each project will link to its GitHub repository.</p>
+  <div class="cards">${repos.map(r=>`<div class="card"><span class="soon">Coming later</span><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('')}</div>`;
+},
+about(){
+  return `<h1 class="w" style="margin-top:0">About</h1><div class="body">${P(`The In-House Tax Desk publishes one tax technical note every Monday: international tax, transfer pricing, Pillar Two, tax accounting, and the technology that makes tax work scale.
+
+Written by an in-house practitioner for other practitioners. Short, precise and practical.
+
+Nothing here is tax advice, and the views are my own, not those of any employer.`)}</div>`;
+}
+};
+
+function route(){
+  const h=location.hash.slice(1)||'home';
+  let html,nav='home';
+  const e=h.startsWith('note-')&&ESSAYS.find(x=>x.slug===h.slice(5));
+  if(e)html=essayView(e);
+  else if(pages[h]){nav=h;html=pages[h]()}
+  else html=listView();
+  app.innerHTML=`<div class="view">${html}</div>`;
+  const sel=document.getElementById('topic');
+  if(sel){sel.addEventListener('change',()=>{topic=sel.value;drawList()});drawList()}
+  const tb=app.querySelector('[data-topic]');
+  if(tb)tb.addEventListener('click',()=>{topic=tb.dataset.topic;location.hash='home'});
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+nav));
+  window.scrollTo(0,0);
+}
+fetch('notes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  TOPICS=d.topics;ESSAYS=d.notes;T=Object.fromEntries(TOPICS.map(t=>[t.id,t.name]));
+  sorted=[...ESSAYS].sort((a,b)=>b.date.localeCompare(a.date));latest=sorted[0]?.slug||'';
+  addEventListener('hashchange',route);route();
+}).catch(()=>{app.innerHTML='<p class="empty">The notes could not be loaded. Please refresh the page.</p>'});
+}
+</script>
+</body>
+</html>

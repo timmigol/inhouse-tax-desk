@@ -1,0 +1,26 @@
+[
+  {
+    "id": "pillar-two",
+    "name": "Pillar Two"
+  },
+  {
+    "id": "transfer-pricing",
+    "name": "Transfer pricing"
+  },
+  {
+    "id": "tax-accounting",
+    "name": "Tax accounting"
+  },
+  {
+    "id": "reporting",
+    "name": "CbCR and reporting"
+  },
+  {
+    "id": "controversy",
+    "name": "Audits and controversy"
+  },
+  {
+    "id": "tax-tech",
+    "name": "Tax technology"
+  }
+]
